@@ -88,6 +88,8 @@ class Persistence {
     }
 
     upgradeToCurrentVersion(state) {
+        state = JSON.parse(JSON.stringify(state));
+
         try {
             let version = this.#getVersion(state);
             while (version !== Constants.Versions.Save.Current) {
