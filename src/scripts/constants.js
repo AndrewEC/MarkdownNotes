@@ -101,7 +101,8 @@ const Constants = {
     },
     Prefixes: {
         embeddedImageSrc: 'image/',
-        pageLink: 'page/'
+        pageLink: 'page/',
+        tableOfContents: 'toc'
     },
     KeyCodes: {
         e: 69,
@@ -119,6 +120,6 @@ const Constants = {
             Current: '1',
             v1: '1'
         },
-        App: '0.1.9'
+        App: '0.2.0'
     }
 };

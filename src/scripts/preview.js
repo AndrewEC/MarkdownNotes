@@ -67,9 +67,61 @@ class Preview {
         this.#visibility.showPreview();
 
         const viewContainer = this.#utils.getElement(Constants.Ids.Fragments.Preview.viewContainer);
-        viewContainer.innerHTML = marked.parse(page.contents);
+
+        let markdown = page.contents;
+        markdown = this.#tryInsertTableOfContents(page, markdown);
+        viewContainer.innerHTML = marked.parse(markdown);
+
         this.#addEmbededImages(viewContainer);
         this.#addPageLinks(viewContainer);
+    }
+
+    #tryInsertTableOfContents(page, markdown) {
+        const updatedLines = [];
+
+        const lines = markdown.split('\n');
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            if (line === '[TOC](page/sub)') {
+                updatedLines.push(this.#getSubPageTableOfContentsMarkdown(page));
+            } else if (line === '[TOC](page/all)') {
+                updatedLines.push(this.#getEntireTableOfContentsMarkdown());
+            } else {
+                updatedLines.push(line);
+            }
+        }
+
+        return updatedLines.join('\n');
+    }
+
+    #getEntireTableOfContentsMarkdown() {
+        const lines = [];
+        
+        for (let page of this.#appState.getPagesInOrder().filter(page => !page.parent)) {
+            lines.push(this.#getTableEntryContents(page, 0));
+        }
+
+        return lines.join('');
+    }
+
+    #getSubPageTableOfContentsMarkdown(page) {
+        const childPages = this.#appState.getPagesInOrder().filter(childPage => childPage.parent === page.slug);
+        return childPages
+            .map(childPage => this.#getTableEntryContents(childPage, 0))
+            .join('');
+    }
+
+    #getTableEntryContents(page, indentation) {
+        // [Link Text](page/Page_Title_Here)
+        let contents = ' '.repeat(indentation)
+            + '* '
+            + `[${page.title}](page/${page.title.replaceAll(' ', '_')})`;
+
+        return contents
+            + '\n'
+            + this.#appState.getPagesInOrder().filter(childPage => childPage.parent === page.slug)
+            .map(childPage => this.#getTableEntryContents(childPage, indentation + 4))
+            .join('');
     }
 
     /**

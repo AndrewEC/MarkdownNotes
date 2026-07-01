@@ -223,10 +223,12 @@ class Settings {
             return alert(`The data provided could not be parsed as JSON. Error: [${error}]`);
         }
 
-        if (!this.#persistence.validateState(newState)) {
-            this.#logger.error('User entered state is not valid. Data will not be imported.');
-            return;
+        const validationResult = this.#persistence.validateState(newState);
+        if (validationResult) {
+            this.#logger.log(`The user entered state data is not valid and will not be imported. Cause: [${validationResult}].`);
+            return alert(`The data you have entered is not valid and will not be imported. ${validationResult}`);
         }
+        newState = this.#persistence.upgradeToCurrentVersion(newState);
 
         if (!confirm('This action will overwrite all data in the current Notebook. Are you sure you want to continue?')) {
             return;

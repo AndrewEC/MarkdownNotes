@@ -5,9 +5,33 @@ class Persistence {
     #appState = null;
     #utils = null;
 
+    #validationFunctions = [];
+    #upgradeFunctions = [];
+
     constructor(appState, utils) {
         this.#appState = appState;
         this.#utils = utils;
+
+        // "value" is a function that takes in a state object
+        // and returns a string if a validation error occurred
+        // or null if all validations were passed.
+        this.#validationFunctions = [
+            {
+                version: '1',
+                value: this.#validateStateV1.bind(this)
+            }
+        ];
+
+        // Example value.
+        // "value" refers to the function that accepts a state object and
+        // return an upgraded state object.
+        // {
+        //     fromVersion: '1',
+        //     toVersion: '2',
+        //     value: this.#upgradeV1ToV2.bind(this)
+        // }
+        this.#upgradeFunctions = [
+        ];
     }
 
     save() {
@@ -40,16 +64,46 @@ class Persistence {
     rehydrateState() {
         this.#logger.log('Rehydrating state from state container.');
         let nextState = null;
+
         try {
             const stateContainer = this.#utils.getElement(Constants.Ids.stateContainer);
+            this.#logger.log(stateContainer.innerText);
             nextState = JSON.parse(stateContainer.innerText);
-            this.validateState(nextState);
+
+            const validationResult = this.validateState(nextState);
+            if (validationResult) {
+                alert(`Invalid state data was found. ${validationResult}`);
+                nextState = this.#appState.getSerializableState();
+            }
+
+            nextState = this.upgradeToCurrentVersion(nextState);
+
         } catch (error) {
-            this.#logger.log('Previous state could not be restored. Continuing with default state.');
-            return alert('Previous save data could not be loaded. It may be corrupt or incompatible with this version of MarkdownNotes.');
+            this.#logger.log('An error occurred while rehydrating state. Continuing with default state.');
+            alert('Previous save data could not be loaded. It may be corrupt or incompatible with this version of MarkdownNotes.');
+            nextState = this.#appState.getSerializableState();
         }
 
         this.#appState.hydrate(nextState);
+    }
+
+    upgradeToCurrentVersion(state) {
+        try {
+            let version = this.#getVersion(state);
+            while (version !== Constants.Versions.Save.Current) {
+                state = this.#getUpgradeFunction(version).value(state);
+                version = this.#getVersion(state);
+            }
+            return state;
+        } catch (error) {
+            this.#logger.log(`Failed to upgrade state. Cause: [${error}].`);
+        }
+
+        return state;
+    }
+
+    #getUpgradeFunction(version) {
+        return this.#upgradeFunctions.find(definition => definition.fromVersion === version);
     }
 
     #getVersion(state) {
@@ -60,78 +114,94 @@ class Persistence {
         return state.version;
     }
 
+    #getValidationFunction(version) {
+        return this.#validationFunctions.find(definition => definition.version === version);
+    }
+
     validateState(state) {
         try {
             const version = this.#getVersion(state);
             this.#logger.log(`Validating state. State version is [${version}].`);
-            if (version === Constants.Versions.Save.v1) {
-                this.#validateStateV1(state);
+
+            const validationFunction = this.#getValidationFunction(version);
+            if (validationFunction) {
+                return validationFunction.value(state);
             } else {
-                throw new Error(`Data contains an invalid version of: ${version}`);
+                throw new Error(`Data contains an unsupported version of: [${version}]`);
             }
-            return true;
         } catch (error) {
-            alert(error);
-            return false
+            return `State validation failed. Cause: [${error}].`;
         }
     }
 
+    // ===== ===== ===== Upgrades ===== ===== =====
+    // Sample implementation of an upgrade function.
+    // #upgradeV1ToV2(state) {
+    //     this.#logger.log('Upgrading state from v1 to v2.');
+    //     const nextState = JSON.parse(JSON.stringify(state));
+    //     // Add Logic Here
+    //     nextState.version = Constants.Versions.Save.v2;
+    //     return nextState;
+    // }
+    // ===== ===== ===== Upgrades ===== ===== =====
+
+    // ===== ===== ===== Validations ===== ===== =====
     #validateStateV1(state) {
         if (!state) {
-            throw new Error("Data was null or undefined.");
+            return "Data was null or undefined.";
         }
 
         // Validate pages array.
         if (!this.#isNonEmptyArray(state.pages)) {
-            throw new Error("Invalid pages value. Pages must be an array with at least one element.");
+            return "Invalid pages value. Pages must be an array with at least one element.";
         }
         for (let i = 0; i < state.pages.length; i++) {
             const page = state.pages[i];
             if (!this.#isNonEmptyString(page.slug)) {
-                throw new Error(`Invalid pages value. Page at index [${i}] has an empty or non-string slug property.`);
+                return `Invalid pages value. Page at index [${i}] has an empty or non-string "slug" property.`;
             } else if (!this.#isNonEmptyString(page.title)) {
-                throw new Error(`Invalid pages value. Page at index [${i}] has an empty or non-string title property.`);
+                return `Invalid pages value. Page at index [${i}] has an empty or non-string "title" property.`;
             } else if (!this.#isString(page.contents)) {
-                throw new Error(`Invalid pages value. Page at index [${i}] has a non-string contents property.`);
+                return `Invalid pages value. Page at index [${i}] has a non-string "contents" property.`;
             } else if (this.#isReservedPageTitle(page.title)) {
-                throw new Error(`Invalid pages value. Page at index [${i}] has a title of [${page.title}] that is reserved and can't be used.`);
+                return `Invalid pages value. Page at index [${i}] has a "title" of [${page.title}] that is reserved and can't be used.`;
             }
         }
         if (!this.#areAllUnique(state.pages.map(page => page.title))) {
-            throw new Error('Invalid pages value. All pages must have a unique title.');
+            return 'Invalid pages value. All pages must have a unique title.';
         } else if (!this.#areAllUnique(state.pages.map(page => page.slug))) {
-            throw new Error('Invalid pages value. All pages must have a unique slug.');
+            return 'Invalid pages value. All pages must have a unique slug.';
         }
         
         // Validate images array.
         if (!this.#isArray(state.images)) {
-            throw new Error("Invalid images value. Images must be an array.");
+            return "Invalid images value. Images must be an array.";
         }
         for (let i = 0; i < state.images.length; i++) {
             const image = state.images[i];
             if (!this.#isNonEmptyString(image.name)) {
-                throw new Error(`Invalid image value. Image at index [${i}] has an empty or non-string name property.`);
+                return `Invalid image value. Image at index [${i}] has an empty or non-string name property.`;
             } else if (!this.#isNonEmptyString(image.data)) {
-                throw new Error(`Invalid image value. Image at index [${i}] has an empty or non-string data property.`);
+                return `Invalid image value. Image at index [${i}] has an empty or non-string data property.`;
             }
         }
         if (!this.#areAllUnique(state.images.map(image => image.name))) {
-            throw new Error('Invalid images. All images must have a unique name.');
+            return 'Invalid images. All images must have a unique name.';
         }
         
         // Validate order array.
         if (!this.#isNonEmptyArray(state.order)) {
-            throw new Error("Invalid order value. Order must be an array with at least one element.");
+            return "Invalid order value. Order must be an array with at least one element.";
         }
         for (let i = 0; i < state.order.length; i++) {
             const slug = state.order[i];
             if (!this.#isNonEmptyString(slug)) {
-                throw new Error(`Invalid order value. Order at index [${i}] must be a non-empty string.`);
+                return `Invalid order value. Order at index [${i}] must be a non-empty string.`;
             }
 
             const matchingPage = state.pages.find(page => page.slug === slug);
             if (!matchingPage) {
-                throw new Error(`Invalid order value. Order at index [${i}] does match the slug of any known page.`);
+                return `Invalid order value. Order at index [${i}] does match the slug of any known page.`;
             }
         }
     }
@@ -145,18 +215,23 @@ class Persistence {
     }
 
     #isString(value) {
-        return typeof value === 'string'
+        return typeof value === 'string';
+    }
+
+    #isBoolean(value) {
+        return typeof value === 'boolean';
     }
 
     #isNonEmptyString(value) {
-        return this.#isString(value) && value.trim() !== ''
+        return this.#isString(value) && value.trim() !== '';
     }
     
     #isArray(value) {
-        return value && Array.isArray(value)
+        return value && Array.isArray(value);
     }
 
     #isNonEmptyArray(value) {
-        return this.#isArray(value) && value.length > 0
+        return this.#isArray(value) && value.length > 0;
     }
+    // ===== ===== ===== Validations ===== ===== =====
 }
