@@ -167,7 +167,7 @@ class Finder {
     #resizeTitleInput() {
         const titleInput = this.#utils.getElement(Constants.Ids.Fragments.Finder.inputTitle);
 
-        const width = window.innerWidth / 3;
+        const width = Math.max(window.innerWidth / 3, 300);
         titleInput.style.width = `${width}px`;
 
         const left = Math.round((window.innerWidth / 2) - (width / 2));

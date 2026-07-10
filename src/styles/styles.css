@@ -167,6 +167,20 @@ td, th {
     text-align: center;
 }
 
+#fragment-navigation-button-menu {
+    display: none;
+}
+
+@media (max-width: 800px) {
+    #fragment-navigation-mobile-container {
+        display: none;
+    }
+
+    #fragment-navigation-button-menu {
+        display: block;
+    }
+}
+
 #fragment-navigation-page-list-container > ul {
     margin-top: 5px;
 }

@@ -24,7 +24,8 @@ window.onload = () => {
 
     const resizeHandlers = [
         utils,
-        finder
+        finder,
+        navigation
     ];
 
     // Load the app state.

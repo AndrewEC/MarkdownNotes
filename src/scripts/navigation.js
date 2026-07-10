@@ -4,6 +4,8 @@ class Navigation {
 
     #appState = null;
     #utils = null;
+    #isMenuVisible = true;
+    #isMobileSized = false;
 
     constructor(appState, utils) {
         this.#appState = appState;
@@ -25,6 +27,20 @@ class Navigation {
         return false;
     }
 
+    resize() {
+        if (window.innerWidth > Constants.MobileBreakpoint) {
+            this.#utils.getElement(Constants.Ids.Fragments.Navigation.mobileContainer)
+                .removeAttribute('style');
+            this.#isMobileSized = false;
+            this.#isMenuVisible = true;
+        } else if (!this.#isMobileSized) {
+            this.#utils.getElement(Constants.Ids.Fragments.Navigation.mobileContainer)
+                .style.display = 'none';
+            this.#isMobileSized = true;
+            this.#isMenuVisible = false;
+        }
+    }
+
     #registerButtonClickEvents() {
         const thisRef = this;
         this.#utils.registerButtonClicks([
@@ -43,6 +59,10 @@ class Navigation {
             {
                 id: Constants.Ids.Fragments.Navigation.buttonSearch,
                 callback: () => thisRef.#appState.isFinding = true
+            },
+            {
+                id: Constants.Ids.Fragments.Navigation.buttonMenu,
+                callback: this.#toggleMenuVisibility.bind(this)
             }
         ]);
     }
@@ -65,6 +85,27 @@ class Navigation {
                 this.#updateTitle();
                 this.#updateNavList();
                 break;
+            case Constants.StateProperties.queryParams:
+                this.#interactiveToggleMenuVisibility();
+                break;
+        }
+    }
+
+    #interactiveToggleMenuVisibility() {
+        if (!this.#isMobileSized) {
+            return;
+        }
+        this.#toggleMenuVisibility();
+    }
+
+    #toggleMenuVisibility() {
+        const menuContainer = this.#utils.getElement(Constants.Ids.Fragments.Navigation.mobileContainer);
+        const display = menuContainer.style.display;
+        const isMenuVisible = display !== 'none';
+        if (isMenuVisible) {
+            menuContainer.style.display = 'none';
+        } else {
+            menuContainer.style.display = 'block';
         }
     }
 

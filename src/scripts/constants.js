@@ -39,7 +39,9 @@ const Constants = {
                 buttonNewPage: 'fragment-navigation-button-new-page',
                 buttonSettings: 'fragment-navigation-button-settings',
                 buttonImages: 'fragment-navigation-button-images',
-                buttonSearch: 'fragment-navigation-button-search'
+                buttonSearch: 'fragment-navigation-button-search',
+                mobileContainer: 'fragment-navigation-mobile-container',
+                buttonMenu: 'fragment-navigation-button-menu',
             },
             Images: {
                 root: 'fragment-images',
@@ -115,11 +117,12 @@ const Constants = {
         period: 190,
         tab: 9
     },
+    MobileBreakpoint: 800,
     Versions: {
         Save: {
             Current: '1',
             v1: '1'
         },
-        App: '0.2.1'
+        App: '0.2.2'
     }
 };
