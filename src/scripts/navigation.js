@@ -95,7 +95,11 @@ class Navigation {
         if (!this.#isMobileSized) {
             return;
         }
-        this.#toggleMenuVisibility();
+        this.#utils.getElement(Constants.Ids.Fragments.Navigation.mobileContainer)
+            .style.display = 'none';
+        setTimeout(() => {
+            window.scrollTo({ top: 0 });
+        }, 0);
     }
 
     #toggleMenuVisibility() {
