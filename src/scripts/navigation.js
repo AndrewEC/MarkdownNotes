@@ -29,14 +29,14 @@ class Navigation {
 
     resize() {
         if (window.innerWidth > Constants.MobileBreakpoint) {
+            this.#isMobileSized = false;
             this.#utils.getElement(Constants.Ids.Fragments.Navigation.mobileContainer)
                 .removeAttribute('style');
-            this.#isMobileSized = false;
             this.#isMenuVisible = true;
         } else if (!this.#isMobileSized) {
+            this.#isMobileSized = true;
             this.#utils.getElement(Constants.Ids.Fragments.Navigation.mobileContainer)
                 .style.display = 'none';
-            this.#isMobileSized = true;
             this.#isMenuVisible = false;
         }
     }
@@ -86,20 +86,22 @@ class Navigation {
                 this.#updateNavList();
                 break;
             case Constants.StateProperties.queryParams:
-                this.#interactiveToggleMenuVisibility();
+                this.#onPageNavigation();
                 break;
         }
     }
 
-    #interactiveToggleMenuVisibility() {
+    #onPageNavigation() {
         if (!this.#isMobileSized) {
-            return;
+            this.#utils.getElement(Constants.Ids.Fragments.Preview.root)
+                .scrollTop = 0;
+        } else {
+            this.#utils.getElement(Constants.Ids.Fragments.Navigation.mobileContainer)
+                .style.display = 'none';
+            setTimeout(() => {
+                window.scrollTo({ top: 0 });
+            }, 0);
         }
-        this.#utils.getElement(Constants.Ids.Fragments.Navigation.mobileContainer)
-            .style.display = 'none';
-        setTimeout(() => {
-            window.scrollTo({ top: 0 });
-        }, 0);
     }
 
     #toggleMenuVisibility() {
@@ -251,6 +253,8 @@ class Navigation {
                     paramMap.set(key, decodeURIComponent(value));
                 }
                 thisRef.#appState.updateQueryParams(paramMap);
+            } else {
+                thisRef.#appState.updateQueryParams(new Map());
             }
         }, 100);
     }

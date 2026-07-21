@@ -44,12 +44,14 @@ class Preview {
 
         this.#logger.log(`Navigating to page with title: [${pageTitle}].`);
 
-        const nextPage = this.#appState.pages.find(page => page.title === pageTitle);
+        let nextPage;
+        if (pageTitle) {
+            nextPage = this.#appState.pages.find(page => page.title === pageTitle);
+        }
+
         if (!nextPage) {
-            const firstPageTitle = this.#appState.getFirstPage().title;
-            this.#logger.log(`Page with title [${pageTitle}] could not be found. Defaulting to first page of [${firstPageTitle}].`);
-            this.#utils.updateQuery(firstPageTitle);
-            return;
+            nextPage = this.#appState.getFirstPage();
+            this.#logger.log(`Page with title [${pageTitle}] could not be found. Defaulting to first page of [${nextPage.title}].`);
         }
 
         this.#appState.currentPage = nextPage;

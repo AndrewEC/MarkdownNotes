@@ -125,8 +125,8 @@ td, th {
     max-width: 800px;
 }
 
-#fragment-preview-view-container li {
-    margin-bottom: 7px;
+#fragment-preview-view-container li p {
+    margin: 0;
 }
 
 #fragment-preview-view-container td, #fragment-preview-view-container th {

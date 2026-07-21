@@ -25,8 +25,8 @@ class Logger {
     }
 
     #formLogMessage(message) {
-        const dateString = new Date().toLocaleString();
-        return `[${this.#name}][${dateString}] => [${message}]`;
+        const dateString = new Date().toISOString();
+        return `[${dateString}][${this.#name}] => [${message}]`;
     }
 
 }
