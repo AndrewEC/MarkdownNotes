@@ -26,6 +26,7 @@ class AppState {
     #isEditing = false;
     #isFinding = false;
     #queryParams = new Map();
+    #elementBeingDragged = null;
 
     #invokePropertyChangedCallbacks(propertyName) {
         this.#logger.log(`Invoking property change callbacks for updated property [${propertyName}].`);
@@ -44,6 +45,14 @@ class AppState {
 
     addPropertyChangedListener(callback) {
         this.#onChangeCallbacks.push(callback);
+    }
+
+    set elementBeingDragged(elementBeingDragged) {
+        this.#elementBeingDragged = elementBeingDragged;
+    }
+
+    get elementBeingDragged() {
+        return this.#elementBeingDragged;
     }
 
     set hasUnsavedChanges(hasUnsavedChanges) {

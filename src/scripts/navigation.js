@@ -171,6 +171,13 @@ class Navigation {
 
         navContainer.innerHTML = '';
         navContainer.appendChild(list);
+
+        const thisRef = this;
+        for (let link of navContainer.getElementsByTagName('a')) {
+            link.addEventListener('dragstart', (e) => {
+                thisRef.#appState.elementBeingDragged = e.target;
+            });
+        }
     }
 
     #buildNavListUlElement(pages) {

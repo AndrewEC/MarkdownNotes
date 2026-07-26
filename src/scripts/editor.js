@@ -189,6 +189,29 @@ class Editor {
             spellChecker: false
         });
 
+        this.#easyMdeInstance.codemirror.on('drop', (element, event) => {
+            if (!this.#appState.elementBeingDragged) {
+                return;
+            }
+
+            const targetText = this.#appState.elementBeingDragged.innerText;
+
+            // Record original values.
+            const oldLinkInserts = this.#easyMdeInstance.options.insertTexts.link;
+
+            // Update values.
+            this.#easyMdeInstance.options.insertTexts.link = [`[${targetText}`, `](page/${targetText.replaceAll(' ', '_')})`];
+
+            // Apply action.
+            event.preventDefault();
+            this.#easyMdeInstance.drawLink();
+
+            this.#appState.elementBeingDragged = null;
+
+            // Restore original values.
+            this.#easyMdeInstance.options.insertTexts.link = oldLinkInserts;
+        });
+
         // Move page focus to the text area created by EasyMDE.
         setTimeout(function() {
             const editorTextArea = document.querySelector('.CodeMirror > div:nth-child(1) > textarea:nth-child(1)');
