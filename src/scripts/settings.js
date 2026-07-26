@@ -6,6 +6,7 @@ class Settings {
     #utils = null;
     #persistence = null;
     #visibility = null;
+    #rowBeingDragged = null;
 
     #nextOrder = [];
 
@@ -146,7 +147,7 @@ class Settings {
 
         this.#logger.log(`Updating page order table with [${this.#nextOrder.length}] pages.`);
 
-        const headerMarkup = '<tr><td>Page Name</td><td>Up</td><td>Down</td></tr>';
+        const headerMarkup = '<tr><td>Page Name</td><td>Up</td><td>Down</td><td>Drag</td></tr>';
 
         const orderTable = this.#utils.getElement(Constants.Ids.Fragments.Settings.orderTable);
         orderTable.innerHTML = headerMarkup;
@@ -162,8 +163,64 @@ class Settings {
             row.querySelectorAll('a')[0].onclick = () => this.#movePageUp(page.slug);
             row.querySelectorAll('a')[1].onclick = () => this.#movePageDown(page.slug);
 
+            const rowElement = row.querySelector('tr');
+            rowElement.setAttribute('data-pageslug', page.slug);
+            rowElement.ondragstart = this.#tableRowDragStart.bind(this);
+            rowElement.ondragend = this.#tableRowDragEnd.bind(this);
+            rowElement.ondrop = this.#tableRowDrop.bind(this);
+            rowElement.ondragover = (e) => e.preventDefault();
+
             orderTable.appendChild(row);
         }
+    }
+
+    #tableRowDrop(e) {
+        if (!this.#rowBeingDragged) {
+            return;
+        }
+
+        const parentRow = this.#getParentTableRow(e.target);
+        if (!parentRow) {
+            return;
+        }
+
+        const sourcePageSlug = this.#rowBeingDragged.getAttribute('data-pageslug');
+        const targetPageSlug = parentRow.getAttribute('data-pageslug');
+        if (!sourcePageSlug || !targetPageSlug) {
+            return;
+        }
+
+        const sourceIndex = this.#nextOrder.indexOf(sourcePageSlug);
+        const targetIndex = this.#nextOrder.indexOf(targetPageSlug);
+        if (sourceIndex === -1 || targetIndex === -1 || sourceIndex === targetIndex) {
+            return;
+        }
+
+        this.#nextOrder.splice(sourceIndex, 1);
+        this.#nextOrder.splice(targetIndex, 0, sourcePageSlug);
+        this.#updatePageOrderTable();
+
+        this.#rowBeingDragged = null;
+    }
+
+    #getParentTableRow(element) {
+        let tagName = element.tagName.toLocaleLowerCase();
+        let nextElement = element;
+        while (nextElement && tagName !== 'table') {
+            if (tagName === 'tr') {
+                return nextElement;
+            }
+            nextElement = nextElement.parentElement;
+            tagName = nextElement.tagName.toLocaleLowerCase();
+        }
+    }
+
+    #tableRowDragStart(e) {
+        this.#rowBeingDragged = e.target;
+    }
+
+    #tableRowDragEnd() {
+        this.#rowBeingDragged = null;
     }
 
     #movePageUp(slug) {

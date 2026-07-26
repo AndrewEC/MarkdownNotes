@@ -177,6 +177,10 @@ class Navigation {
             link.addEventListener('dragstart', (e) => {
                 thisRef.#appState.elementBeingDragged = e.target;
             });
+
+            link.addEventListener('dragend', (e) => {
+                thisRef.#appState.elementBeingDragged = null;
+            });
         }
     }
 
