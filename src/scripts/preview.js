@@ -2,6 +2,9 @@ class Preview {
 
     #logger = new Logger('Preview');
 
+    #HEADING_TAGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
+    #CURRENT_PAGE_TOC_PLACEHOLDER_CLASS = '__current_page_toc__';
+
     #appState = null;
     #utils = null;
     #visibility = null;
@@ -74,17 +77,69 @@ class Preview {
         markdown = this.#tryInsertTableOfContents(page, markdown);
         viewContainer.innerHTML = marked.parse(markdown);
 
+        this.#addIdsToHeadings(viewContainer);
+        this.#replaceCurrentPageTableOfContents(viewContainer);
+
         this.#addEmbededImages(viewContainer);
         this.#addPageLinks(viewContainer);
+
+        this.#scrollToDesiredElement();
     }
 
+    #scrollToDesiredElement() {
+        if (!window.location.hash) {
+            return;
+        }
+
+        const elementId = window.location.hash.substring(1);
+        this.#logger.log(`Scrolling to element: ${elementId}`);
+        const targetElement = document.getElementById(elementId);
+        if (targetElement) {
+            targetElement.scrollIntoView();
+        }
+    }
+
+    #addIdsToHeadings(viewContainer) {
+        for (let tag of this.#HEADING_TAGS) {
+            const headings = viewContainer.getElementsByTagName(tag);
+            if (!headings) {
+                continue;
+            }
+
+            for (let heading of headings) {
+                heading.id = encodeURIComponent(heading.innerText.replaceAll(' ', '_'));
+            }
+        }
+    }
+
+    /**
+     * There are 3 different types of Table of Contents (TOC) that can be added.
+     * 
+     * page/current denotes a TOC where the entries in said TOC are anchor links that
+     * point to headings on the current page.
+     * 
+     * page/sub denots a TOC where the links point to all pages that are children
+     * (direct or nested) of the current page.
+     * 
+     * page/all denotes a TOC where the links point to all pages in the notebook
+     * including the current page.
+     * 
+     * @param {*} page The current page being previewed.
+     * @param {*} markdown The current markdown contents of the page.
+     * @returns The updated markdown containing the contents required the various
+     * TOCs.
+     */
     #tryInsertTableOfContents(page, markdown) {
         const updatedLines = [];
 
         const lines = markdown.split('\n');
         for (let i = 0; i < lines.length; i++) {
             const line = lines[i];
-            if (line === '[TOC](page/sub)') {
+            if (line === '[TOC](page/current)') {
+                // The real logic for forming the TOC is completed in
+                // the replaceCurrentPageTableOfContents method.
+                updatedLines.push(`<a class="${this.#CURRENT_PAGE_TOC_PLACEHOLDER_CLASS}"></a>`);
+            } else if (line === '[TOC](page/sub)') {
                 updatedLines.push(this.#getSubPageTableOfContentsMarkdown(page));
             } else if (line === '[TOC](page/all)') {
                 updatedLines.push(this.#getEntireTableOfContentsMarkdown());
@@ -94,6 +149,39 @@ class Preview {
         }
 
         return updatedLines.join('\n');
+    }
+
+    /**
+     * Looks for a link on the page with a class name equal to #CURRENT_PAGE_TOC_PLACEHOLDER_CLASS
+     * and replaces the link with a <ul> that contains the links that make up
+     * the table of contents.
+     * 
+     * @param {*} viewContainer 
+     * @returns 
+     */
+    #replaceCurrentPageTableOfContents(viewContainer) {
+        const headingElements = viewContainer.getElementsByClassName(this.#CURRENT_PAGE_TOC_PLACEHOLDER_CLASS);
+        if (headingElements.length === 0) {
+            return;
+        }
+
+        const headings = viewContainer.querySelectorAll(this.#HEADING_TAGS.join(','));
+        const table = document.createElement('ul');
+        for (let heading of headings) {
+            const entry = document.createElement('li');
+
+            const link = document.createElement('a');
+            link.innerText = heading.innerText;
+            link.href = `#${heading.id}`;
+
+            entry.appendChild(link);
+
+            table.appendChild(entry);
+        }
+
+        for (let headingElement of headingElements) {
+            headingElement.replaceWith(table);
+        }
     }
 
     #getEntireTableOfContentsMarkdown() {
@@ -107,8 +195,8 @@ class Preview {
     }
 
     #getSubPageTableOfContentsMarkdown(page) {
-        const childPages = this.#appState.getPagesInOrder().filter(childPage => childPage.parent === page.slug);
-        return childPages
+        return this.#appState.getPagesInOrder()
+            .filter(childPage => childPage.parent === page.slug)
             .map(childPage => this.#getTableEntryContents(childPage, 0))
             .join('');
     }
@@ -182,14 +270,22 @@ class Preview {
                 continue;
             }
 
-            const desiredPageTitle = href.replace(Constants.Prefixes.pageLink, '')
-                .replaceAll('_', ' ');
+            let desiredPageTitle = href.replace(Constants.Prefixes.pageLink, '');
+            let hash = null;
+            
+            if (desiredPageTitle.includes('#')) {
+                const index = desiredPageTitle.lastIndexOf('#');
+                hash = desiredPageTitle.substring(index + 1);
+                desiredPageTitle = desiredPageTitle.substring(0, index);
+            }
+            desiredPageTitle = desiredPageTitle.replaceAll('_', ' ');
+
             const page = this.#appState.pages.find(page => page.title === desiredPageTitle);
             if (page) {
                 linkElement.setAttribute('href', 'javascript:void(0);');
                 const thisRef = this;
                 linkElement.onclick = () => {
-                    thisRef.#utils.updateQuery(page.title);
+                    thisRef.#utils.updateQuery(page.title, null, hash);
                 };
             } else {
                 linkElement.removeAttribute('href');

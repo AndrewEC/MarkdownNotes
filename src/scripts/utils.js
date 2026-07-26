@@ -46,15 +46,21 @@ class Utils {
         }
     }
 
-    updateQuery(pageTitle, additionalProperties) {
+    updateQuery(pageTitle, additionalProperties, hash) {
+        let queryString = null;
         if (!additionalProperties) {
-            history.pushState(null, '', `?page=${encodeURIComponent(pageTitle)}`);
+            queryString = `?page=${encodeURIComponent(pageTitle)}`;
         } else {
-            let queryString = `?page=${encodeURIComponent(pageTitle)}`;
+            let nextString = `?page=${encodeURIComponent(pageTitle)}`;
             for (const key in additionalProperties) {
-                queryString += `&${key}=${encodeURIComponent(additionalProperties[key])}`;
+                nextString += `&${key}=${encodeURIComponent(additionalProperties[key])}`;
             }
+            queryString = nextString;
+        }
 
+        if (hash) {
+            history.pushState(null, '', `${queryString}#${encodeURIComponent(hash)}`);
+        } else {
             history.pushState(null, '', queryString);
         }
     }
