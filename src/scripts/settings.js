@@ -147,7 +147,7 @@ class Settings {
 
         this.#logger.log(`Updating page order table with [${this.#nextOrder.length}] pages.`);
 
-        const headerMarkup = '<tr><td>Page Name</td><td>Up</td><td>Down</td><td>Drag</td></tr>';
+        const headerMarkup = '<tr><td>Page Title</td><td>Re-order</td></tr>';
 
         const orderTable = this.#utils.getElement(Constants.Ids.Fragments.Settings.orderTable);
         orderTable.innerHTML = headerMarkup;

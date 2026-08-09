@@ -186,7 +186,34 @@ class Editor {
         this.#easyMdeInstance = new EasyMDE({
             element: this.#utils.getElement(Constants.Ids.Fragments.Editor.area),
             autoDownloadFontAwesome: false,
-            spellChecker: false
+            spellChecker: false,
+            insertTexts: {
+                image: ["![](image/", ")"],
+                link: ["[", "](page/)"],
+            },
+            toolbar: [
+                'bold',
+                'italic',
+                'heading',
+                '|',
+                'unordered-list',
+                'ordered-list',
+                '|',
+                'link',
+                'image',
+                '|',
+                {
+                    name: 'table-of-contents',
+                    action: (editor) => {
+                        const oldImageInserts = editor.options.insertTexts.image;
+                        editor.options.insertTexts.image = ["[TOC](page/current", ")"];
+                        editor.drawImage();
+                        editor.options.insertTexts.image = oldImageInserts;
+                    },
+                    className: 'fa fa-bars',
+                    title: 'Table of Contents',
+                },
+            ]
         });
 
         this.#easyMdeInstance.codemirror.on('drop', (element, event) => {
@@ -195,20 +222,13 @@ class Editor {
             }
 
             const targetText = this.#appState.elementBeingDragged.innerText;
-
-            // Record original values.
             const oldLinkInserts = this.#easyMdeInstance.options.insertTexts.link;
-
-            // Update values.
             this.#easyMdeInstance.options.insertTexts.link = [`[${targetText}`, `](page/${targetText.replaceAll(' ', '_')})`];
 
-            // Apply action.
             event.preventDefault();
             this.#easyMdeInstance.drawLink();
 
             this.#appState.elementBeingDragged = null;
-
-            // Restore original values.
             this.#easyMdeInstance.options.insertTexts.link = oldLinkInserts;
         });
 

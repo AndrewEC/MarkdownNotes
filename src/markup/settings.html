@@ -9,7 +9,8 @@
     <p id="fragment-settings-current-title"></p>
     <a href="javascript:void(0);"
         id="fragment-settings-button-title-update"
-        class="standard-button-link standard-button-link-fixed">Update Title</a>
+        class="standard-button-link standard-button-link-fixed">
+        <span class="fa fa-pencil"></span> Update Title</a>
 
     <hr />
 
@@ -17,9 +18,7 @@
     <table id="fragment-settings-table-order">
         <tr>
             <td>Page Name</td>
-            <td>Up</td>
-            <td>Down</td>
-            <td>Drag</td>
+            <td>Re-order</td>
         </tr>
     </table>
 
@@ -30,17 +29,20 @@
                 <a
                     href="javascript:void(0)"
                     class="standard-button-link standard-table-button-link">
+                    <span class="fa fa-caret-up"></span> 
                     Move Up
                 </a>
-            </td>
-            <td>
                 <a
                     href="javascript:void(0)"
                     class="standard-button-link standard-table-button-link">
+                    <span class="fa fa-caret-down"></span> 
                     Move Down
                 </a>
+                <span class="drag-text">
+                    <span class="fa fa-ellipsis-v"></span>
+                    <span class="fa fa-ellipsis-v"></span>
+                </span>
             </td>
-            <td></td>
         </tr>
     </template>
 
@@ -48,11 +50,13 @@
 
     <a href="javascript:void(0);"
         id="fragment-settings-button-save-order"
-        class="standard-button-link standard-button-link-fixed">Save Order</a>
+        class="standard-button-link standard-button-link-fixed">
+        <span class="fa fa-floppy-o"></span> Save Order</a>
 
     <a href="javascript:void(0);"
         id="fragment-settings-button-reset-order"
-        class="standard-button-link standard-button-link-fixed">Reset Order</a>
+        class="standard-button-link standard-button-link-fixed">
+        <span class="fa fa-ban"></span> Reset Order</a>
 
     <hr />
 
@@ -66,18 +70,21 @@
     <div>
         <a href="javascript:void(0);"
             id="fragment-settings-button-data-import"
-            class="standard-button-link standard-button-link-fixed">Import</a>
+            class="standard-button-link standard-button-link-fixed">
+            <span class="fa fa-arrow-circle-o-down"></span> Import</a>
         
         <a href="javascript:void(0);"
             id="fragment-settings-button-data-copy"
-            class="standard-button-link standard-button-link-fixed">Copy</a>
+            class="standard-button-link standard-button-link-fixed">
+            <span class="fa fa-copy"></span> Copy</a>
     </div>
 
     <br />
 
     <a href="javascript:void(0);"
         id="fragment-settings-button-reveal-data"
-        class="standard-button-link standard-button-link-fixed">Reveal Data</a>
+        class="standard-button-link standard-button-link-fixed">
+        <span class="fa fa-eye"></span> Reveal Data</a>
 
     <textarea id="fragment-settings-data-area" style="display: none;"></textarea>
 </div>
