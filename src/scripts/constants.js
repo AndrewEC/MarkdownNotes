@@ -118,6 +118,9 @@ const Constants = {
         tab: 9
     },
     MobileBreakpoint: 800,
+    XDataAttributes: {
+        navigationLinkSourceTitle: 'X-Data-navigationLinkSourceTitle'
+    },
     Versions: {
         Save: {
             Current: '1',

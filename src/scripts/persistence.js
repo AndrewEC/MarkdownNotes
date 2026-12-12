@@ -42,12 +42,18 @@ class Persistence {
         const stateContainer = this.#utils.getElement(Constants.Ids.stateContainer);
         stateContainer.innerText = JSON.stringify(this.#appState.getSerializableState());
 
-        // Remove the content of the preview div before saving.
-        // All the content within the preview div is already included
-        // in the serializable state object.
         const documentHtml = document.documentElement.cloneNode(true);
-        const previewContainerId = `#${Constants.Ids.Fragments.Preview.viewContainer}`;
-        documentHtml.querySelectorAll(previewContainerId)[0].innerHTML = '';
+
+        // Remove the HTML contents of select elements to reduce the size of the final output.
+        // These elements are automatically rehydrated upon loading the notebook.
+        const cleanElementIds = [
+            Constants.Ids.Fragments.Preview.viewContainer,
+            Constants.Ids.Fragments.Navigation.listContainer
+        ];
+        for (const cleanElementId of cleanElementIds) {
+            const containerSelector = `#${cleanElementId}`;
+            documentHtml.querySelectorAll(containerSelector)[0].innerHTML = '';
+        }
 
         // Prepend the DOCTYPE declaration since it's not part of the outerHTML property.
         const documentString = `<!DOCTYPE html>${documentHtml.outerHTML}`;
@@ -218,10 +224,6 @@ class Persistence {
 
     #isString(value) {
         return typeof value === 'string';
-    }
-
-    #isBoolean(value) {
-        return typeof value === 'boolean';
     }
 
     #isNonEmptyString(value) {

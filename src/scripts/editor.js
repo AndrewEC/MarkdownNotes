@@ -221,7 +221,7 @@ class Editor {
                 return;
             }
 
-            const targetText = this.#appState.elementBeingDragged.innerText;
+            const targetText = this.#appState.elementBeingDragged.getAttribute(Constants.XDataAttributes.navigationLinkSourceTitle);
             const oldLinkInserts = this.#easyMdeInstance.options.insertTexts.link;
             this.#easyMdeInstance.options.insertTexts.link = [`[${targetText}`, `](page/${targetText.replaceAll(' ', '_')})`];
 

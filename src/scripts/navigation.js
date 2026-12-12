@@ -219,6 +219,7 @@ class Navigation {
         const link = document.createElement('a');
         link.href = `javascript:void(0);`;
         link.innerText = `${prefix}${page.title}`;
+        link.setAttribute(Constants.XDataAttributes.navigationLinkSourceTitle, page.title);
         const thisRef = this;
         link.onclick = () => thisRef.#utils.updateQuery(page.title);
         return link;

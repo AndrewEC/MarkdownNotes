@@ -27,6 +27,12 @@ td, th {
     border: 1px solid #ccc;
     padding: 3px;
 }
+
+code {
+    color: rgb(155, 43, 193);
+    padding-left: 2px;
+    padding-right: 2px;
+}
 /* ===== ===== Global Styles ===== ===== */
 
 
