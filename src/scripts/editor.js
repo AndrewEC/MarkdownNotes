@@ -204,14 +204,43 @@ class Editor {
                 '|',
                 {
                     name: 'table-of-contents',
-                    action: (editor) => {
-                        const oldImageInserts = editor.options.insertTexts.image;
-                        editor.options.insertTexts.image = ["[TOC](page/current", ")"];
-                        editor.drawImage();
-                        editor.options.insertTexts.image = oldImageInserts;
-                    },
                     className: 'fa fa-bars',
                     title: 'Table of Contents',
+                    children: [
+                        {
+                            name: 'table-of-contents-page-current',
+                            action: (editor) => {
+                                const oldImageInserts = editor.options.insertTexts.image;
+                                editor.options.insertTexts.image = ["[TOC](page/current", ")"];
+                                editor.drawImage();
+                                editor.options.insertTexts.image = oldImageInserts;
+                            },
+                            className: 'fa fa-bars',
+                            title: 'Current Page Headings',
+                        },
+                        {
+                            name: 'table-of-contents-page-sub',
+                            action: (editor) => {
+                                const oldImageInserts = editor.options.insertTexts.image;
+                                editor.options.insertTexts.image = ["[TOC](page/sub", ")"];
+                                editor.drawImage();
+                                editor.options.insertTexts.image = oldImageInserts;
+                            },
+                            className: 'fa fa-bars',
+                            title: 'Child Pages',
+                        },
+                        {
+                            name: 'table-of-contents-page-all',
+                            action: (editor) => {
+                                const oldImageInserts = editor.options.insertTexts.image;
+                                editor.options.insertTexts.image = ["[TOC](page/all", ")"];
+                                editor.drawImage();
+                                editor.options.insertTexts.image = oldImageInserts;
+                            },
+                            className: 'fa fa-bars',
+                            title: 'All Pages',
+                        }
+                    ]
                 },
             ]
         });

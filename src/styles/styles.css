@@ -32,6 +32,19 @@ code {
     color: rgb(155, 43, 193);
     padding-left: 2px;
     padding-right: 2px;
+    border-radius: 2px;
+    background-color: #eee;
+}
+
+pre code {
+    color: inherit;
+    width: 100%;
+    box-sizing: border-box;
+    display: inline-block;
+    padding: 5px;
+    border: 1px solid #ccc;
+    background-color: #eee;
+    border-radius: 2px;
 }
 /* ===== ===== Global Styles ===== ===== */
 
@@ -106,7 +119,7 @@ code {
 
 #root-content-container {
     width: 77%;
-    background-color: #eee;
+    background-color: #fff;
 }
 
 @media (max-width: 1200px) {
@@ -168,17 +181,19 @@ code {
     box-sizing: border-box;
     overflow-y: scroll;
     padding-bottom: 50px;
+    border-right: 1px solid #ccc;
 }
 
 @media (max-width: 800px) {
     #fragment-navigation {
         padding-bottom: 0px;
+        border-right: 0px solid #ccc;
     }
 }
 
 #fragment-navigation-root-container {
     width: 23%;
-    background-color: #ddd;
+    background-color: #fff;
 }
 
 @media (max-width: 1200px) {

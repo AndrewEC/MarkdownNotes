@@ -126,6 +126,6 @@ const Constants = {
             Current: '1',
             v1: '1'
         },
-        App: '0.2.8'
+        App: '0.2.11'
     }
 };
