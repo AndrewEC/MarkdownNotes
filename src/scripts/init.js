@@ -11,9 +11,21 @@ window.onload = () => {
     const navigation = new Navigation(appState, utils);
     const settings = new Settings(appState, utils, persistence, visibility);
     const finder = new Finder(appState, utils);
-    new Preview(appState, utils, visibility);
-    new Images(appState, utils, visibility);
-    new Search(appState, utils, visibility);
+    const preview = new Preview(appState, utils, visibility);
+    const images = new Images(appState, utils, visibility);
+    const search = new Search(appState, utils, visibility);
+
+    APP.appState = appState;
+    APP.utils = utils;
+    APP.visibility = visibility;
+    APP.persistence = persistence;
+    APP.editor = editor;
+    APP.navigation = navigation;
+    APP.settings = settings;
+    APP.finder = finder;
+    APP.preview = preview;
+    APP.images = images;
+    APP.search = search;
 
     const keyboardHandlers = [
         finder,

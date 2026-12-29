@@ -1,6 +1,8 @@
 const Constants = {
     Ids: {
         rootContainer: 'root-container',
+        rootCustomScripts: 'root-custom-scripts',
+        rootCustomStyles: 'root-custom-styles',
         Fragments: {
             Preview: {
                 root: 'fragment-preview',
@@ -29,7 +31,13 @@ const Constants = {
                 saveVersionNumberText: 'fragment-settings-save-version-number',
                 buttonCopyData: 'fragment-settings-button-data-copy',
                 buttonRevealData: 'fragment-settings-button-reveal-data',
-                templateOrderTableRow: 'fragment-settings-template-order-row'
+                templateOrderTableRow: 'fragment-settings-template-order-row',
+                textAreaStyles: 'fragment-settings-styles-area',
+                textAreaScripts: 'fragment-settings-scripts-area',
+                buttonSaveScripts: 'fragment-settings-button-save-scripts',
+                buttonSaveStyles: 'fragment-settings-button-save-styles',
+                buttonShowScripts: 'fragment-settings-button-reveal-custom-scripts',
+                buttonShowStyles: 'fragment-settings-button-reveal-custom-styles'
             },
             Navigation: {
                 root: 'fragment-navigation',
@@ -123,9 +131,10 @@ const Constants = {
     },
     Versions: {
         Save: {
-            Current: '1',
-            v1: '1'
+            Current: '2',
+            v1: '1',
+            v2: '2'
         },
-        App: '0.2.11'
+        App: '0.3.0'
     }
 };

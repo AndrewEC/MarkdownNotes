@@ -1,5 +1,6 @@
 param(
-    [switch]$Open
+    [switch]$Open,
+    [switch]$SkipMinify
 )
 
 Set-StrictMode -Version Latest
@@ -17,6 +18,10 @@ function Get-MinifiedContent {
         [Parameter(Mandatory)]
         [MinifiableContentType]$ContentType
     )
+
+    if ($SkipMinify) {
+        return $Content
+    }
 
     $Lines = $Content -split "`n"
 

@@ -22,6 +22,22 @@ Optionally you can add the `-Open` switch to the `Build.ps1` script invocation t
 
 ---
 
+### Custom Scripts and Styles
+On the settings page you can add custom scripts and styles. These allow you to customize either the behaviour of the notebook and its look and feel.
+
+Styles allows you to specify custom CSS styles.
+
+Custom scripts allows you to specify custom JavaScript code. The JavaScript code is executed after the notebook is loaded but before any of the contents are rendered.
+
+Any time you update the custom scripts you will need to save and reload the notebook to see the changes.
+
+#### Scripts and APP
+The custom scripts have access to an object called `APP`. This object is initialized in the `init.js` script and it exposes all of the internal objects available.
+
+It is recommended that you review the `Architecture` section MarkdownNote's internal code to better understand what properties are available and how they function.
+
+---
+
 ### Architecture
 This project attempts to stay relatively simple. It does not require any special build tools (except for the `Build.ps1` script), and only a few external dependencies (dependencies are listed at the bottom of this readme).
 

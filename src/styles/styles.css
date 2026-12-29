@@ -347,7 +347,7 @@ pre code {
     margin-right: 15px;
 }
 
-#fragment-settings-data-area {
+.settings-text-area {
     width: 100%;
     box-sizing: border-box;
     min-height: 200px;

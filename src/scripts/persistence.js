@@ -19,18 +19,21 @@ class Persistence {
             {
                 version: '1',
                 value: this.#validateStateV1.bind(this)
+            },
+            {
+                version: '2',
+                value: this.#validateStateV2.bind(this)
             }
         ];
 
-        // Example value.
         // "value" refers to the function that accepts a state object and
         // return an upgraded state object.
-        // {
-        //     fromVersion: '1',
-        //     toVersion: '2',
-        //     value: this.#upgradeV1ToV2.bind(this)
-        // }
         this.#upgradeFunctions = [
+            {
+                fromVersion: '1',
+                toVersion: '2',
+                value: this.#upgradeV1ToV2.bind(this)
+            }
         ];
     }
 
@@ -90,7 +93,20 @@ class Persistence {
             nextState = this.#appState.getSerializableState();
         }
 
+        this.#updateCustomScriptBlock(nextState);
+        this.#utils.getElement(Constants.Ids.rootCustomStyles).innerText = nextState.customStyles;
+
         this.#appState.hydrate(nextState);
+    }
+
+    #updateCustomScriptBlock(nextState) {
+        this.#utils.getElement(Constants.Ids.rootCustomScripts).remove();
+
+        const scriptBlock = document.createElement('script');
+        scriptBlock.setAttribute('type', 'text/javascript');
+        scriptBlock.textContent = nextState.customScripts.replace('\\n', '');
+        scriptBlock.id = Constants.Ids.rootCustomScripts;
+        document.body.appendChild(scriptBlock);
     }
 
     upgradeToCurrentVersion(state) {
@@ -143,14 +159,21 @@ class Persistence {
     }
 
     // ===== ===== ===== Upgrades ===== ===== =====
-    // Sample implementation of an upgrade function.
-    // #upgradeV1ToV2(state) {
-    //     this.#logger.log('Upgrading state from v1 to v2.');
-    //     const nextState = JSON.parse(JSON.stringify(state));
-    //     // Add Logic Here
-    //     nextState.version = Constants.Versions.Save.v2;
-    //     return nextState;
-    // }
+    #upgradeV1ToV2(state) {
+        this.#logger.log('Upgrading state from v1 to v2.');
+        const nextState = JSON.parse(JSON.stringify(state));
+        
+        if (!nextState.customScripts) {
+            nextState.customScripts = '';
+        }
+
+        if (!nextState.customStyles) {
+            nextState.customStyles = '';
+        }
+
+        nextState.version = Constants.Versions.Save.v2;
+        return nextState;
+    }
     // ===== ===== ===== Upgrades ===== ===== =====
 
     // ===== ===== ===== Validations ===== ===== =====
@@ -211,6 +234,19 @@ class Persistence {
             if (!matchingPage) {
                 return `Invalid order value. Order at index [${i}] does match the slug of any known page.`;
             }
+        }
+    }
+
+    #validateStateV2(state) {
+        const v1Validation = this.#validateStateV1(state);
+        if (v1Validation) {
+            return v1Validation;
+        }
+
+        if (!this.#isString(state.customStyles)) {
+            return 'Invalid customStyles. customStyles must be a string.';
+        } else if (!this.#isString(state.customScripts)) {
+            return 'Invalid customScripts. customScripts must be a string.';
         }
     }
 

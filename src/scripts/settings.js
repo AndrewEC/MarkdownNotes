@@ -65,9 +65,80 @@ class Settings {
                     this.#hideDataArea();
                     this.#persistence.save();
                 }
+            },
+            {
+                id: Constants.Ids.Fragments.Settings.buttonSaveScripts,
+                callback: this.#saveCustomScripts.bind(this)
+            },
+            {
+                id: Constants.Ids.Fragments.Settings.buttonSaveStyles,
+                callback: this.#saveCustomStyles.bind(this)
+            },
+            {
+                id: Constants.Ids.Fragments.Settings.buttonShowScripts,
+                callback: this.#showCustomScripts.bind(this)
+            },
+            {
+                id: Constants.Ids.Fragments.Settings.buttonShowStyles,
+                callback: this.#showCustomStyles.bind(this)
             }
         ])
     };
+
+    #saveCustomStyles() {
+        this.#logger.log('Saving custom styles...');
+        const customStyles = this.#utils.getElement(Constants.Ids.Fragments.Settings.textAreaStyles).value;
+        this.#appState.customStyles = customStyles;
+        
+        this.#utils.getElement(Constants.Ids.rootCustomStyles).innerText = customStyles;
+    }
+
+    #saveCustomScripts() {
+        this.#logger.log('Saving custom scripts...');
+        const customScripts = this.#utils.getElement(Constants.Ids.Fragments.Settings.textAreaScripts).value;
+        this.#appState.customScripts = customScripts;
+        alert('You will need to save and refresh the notebook to see the updated script effects.');
+    }
+
+    #showCustomScripts() {
+        const customScriptArea = this.#utils.getElement(Constants.Ids.Fragments.Settings.textAreaScripts);
+        customScriptArea.style.display = 'block';
+        customScriptArea.value = this.#appState.customScripts;
+
+        this.#utils.getElement(Constants.Ids.Fragments.Settings.buttonShowScripts).style.display = 'none';
+        this.#utils.getElement(Constants.Ids.Fragments.Settings.buttonSaveScripts).style.display = 'block';
+    }
+
+    #showCustomStyles() {
+        const customStylesArea = this.#utils.getElement(Constants.Ids.Fragments.Settings.textAreaStyles);
+        customStylesArea.style.display = 'block';
+        customStylesArea.value = this.#appState.customStyles;
+
+        console.log(customStylesArea.value);
+
+        this.#utils.getElement(Constants.Ids.Fragments.Settings.buttonShowStyles).style.display = 'none';
+        this.#utils.getElement(Constants.Ids.Fragments.Settings.buttonSaveStyles).style.display = 'block';
+    }
+
+    #resetCustomsVisibility() {
+        const hiddenElements = [
+            Constants.Ids.Fragments.Settings.textAreaScripts,
+            Constants.Ids.Fragments.Settings.buttonSaveScripts,
+
+            Constants.Ids.Fragments.Settings.textAreaStyles,
+            Constants.Ids.Fragments.Settings.buttonSaveStyles,
+        ];
+
+        hiddenElements.map(element => this.#utils.getElement(element))
+            .forEach(element => element.style.display = 'none');
+
+        const visibleElements = [
+            Constants.Ids.Fragments.Settings.buttonShowScripts,
+            Constants.Ids.Fragments.Settings.buttonShowStyles
+        ];
+        visibleElements.map(element => this.#utils.getElement(element))
+            .forEach(element => element.style.display = 'block');
+    }
 
     #onPropertyChanged(propertyName) {
         switch (propertyName) {
@@ -98,6 +169,7 @@ class Settings {
     }
 
     #rehydrate() {
+        this.#resetCustomsVisibility();
         this.#resetOrder();
         this.#resetTitle();
         this.#displayData();

@@ -151,6 +151,24 @@ class AppState {
         return this.#autoSavedChanges;
     }
 
+    set customScripts(customScripts) {
+        this.#serializableState.customScripts = customScripts;
+        this.hasUnsavedChanges = true;
+    }
+
+    get customScripts() {
+        return this.#serializableState.customScripts;
+    }
+
+    set customStyles(customStyles) {
+        this.#serializableState.customStyles = customStyles;
+        this.hasUnsavedChanges = true;
+    }
+
+    get customStyles() {
+        return this.#serializableState.customStyles;
+    }
+
     addImage(image) {
         this.#serializableState.images.push(image);
         this.hasUnsavedChanges = true;
